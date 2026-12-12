@@ -54,7 +54,7 @@
   .devices { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin-top: 16px; color: var(--muted); font-size: 14px; font-weight: 600; }
   .devices .beta { color: var(--accent); letter-spacing: .06em; }
   .devices .dot { opacity: .5; }
-  .cta { text-align: center; margin-top: 24px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
 
   /* Gameplay teaser: no text in the video, so one file serves every language. Plays muted
      and looped while on screen; the round button turns the music on. */
@@ -111,6 +111,7 @@
   .btn { display: inline-block; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 15px; line-height: 20px; text-decoration: none; background: var(--accent); color: var(--accent-ink); }
   .btn:hover { filter: brightness(1.08); }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.btn { font-family: inherit; cursor: pointer; }
   .btn.big { font-size: 17px; padding: 13px 22px; }
   .small { color: var(--muted); font-size: 13px; line-height: 18px; display: block; margin-top: 8px; }
 
@@ -169,7 +170,7 @@
     </label>
   </div>
 
-  <div class="hero"><img src="img/hero.jpg?v=7" alt="Obstacle Chaos: all 20 contestants in front of the seven worlds"></div>
+  <div class="hero"><img src="img/hero.jpg?v=8" alt="Obstacle Chaos: all 20 contestants in front of the seven worlds"></div>
 
   <section class="intro">
     <h1><span data-i="h1a" style="color:inherit">Wild courses. Crazy characters.</span> <span data-i="h1b">Pure chaos.</span></h1>
@@ -179,11 +180,11 @@
       <span data-i="devices">PC, Android &amp; iPhone</span><span class="dot">•</span>
       <span data-i="inputs">Controller, keyboard or touchscreen</span>
     </div>
-    <div class="cta"><a class="btn big" href="#play" data-i="cta">Play for free</a></div>
+    <div class="cta"><a class="btn big" href="#play" data-i="cta">Play for free</a> <button class="btn ghost big" id="share" type="button"><span data-i="share">Share with a friend</span></button></div>
   </section>
 
   <div class="trailer">
-    <video id="trailer" src="video/teaser.mp4" poster="video/teaser_poster.jpg" muted loop playsinline preload="metadata" aria-label="Obstacle Chaos gameplay"></video>
+    <video id="trailer" src="video/teaser.mp4?v=2" poster="video/teaser_poster.jpg?v=2" muted loop playsinline preload="metadata" aria-label="Obstacle Chaos gameplay"></video>
     <button class="sound" id="sound" type="button" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   </div>
 
@@ -258,7 +259,7 @@
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot"><img alt=""></div>
 
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
 <script>
   // Three screenshots per world, each opens big in the lightbox.
   (function () {
@@ -302,6 +303,31 @@
       btn.classList.toggle("on", !v.muted);
       btn.setAttribute("aria-label", v.muted ? "Sound on" : "Sound off");
       if (!v.muted) v.play().catch(function () {});
+    });
+  })();
+
+  // Share: the phone's own share menu; on a PC without one the link is copied.
+  (function () {
+    var btn = document.getElementById("share");
+    var label = btn.firstElementChild;
+    var url = "https://iroyable.github.io/";
+    function word(key, en) {
+      var d = (window.I18N && I18N[document.documentElement.lang]) || {};
+      return d[key] || en;
+    }
+    function copied() {
+      label.textContent = word("copied", "Link copied!");
+      setTimeout(function () { label.textContent = word("share", "Share with a friend"); }, 2000);
+    }
+    btn.addEventListener("click", function () {
+      var phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+      if (navigator.share && phone) {
+        navigator.share({ title: "Obstacle Chaos", text: word("sharetext", "You have to try this:"), url: url }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(copied, function () { window.prompt("", url); });
+      } else {
+        window.prompt("", url);
+      }
     });
   })();
 
