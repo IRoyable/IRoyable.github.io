@@ -273,7 +273,7 @@
       for (var i = 1; i <= 3; i++) {
         var b = document.createElement("button");
         var img = document.createElement("img");
-        img.src = "img/" + id + "_" + i + ".jpg";
+        img.src = "img/" + id + "_" + i + ".jpg?v=2";
         img.alt = name + " screenshot " + i;
         b.appendChild(img);
         b.addEventListener("click", function () { big.src = this.firstChild.src; big.alt = this.firstChild.alt; box.classList.add("open"); });
